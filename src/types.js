@@ -713,7 +713,7 @@
  * @property {number} [centerX] - Horizontal centre of the column (vertical chunks only)
  * @property {-1 | 1} [blockDirection] - Horizontal step to the next column (vertical chunks only)
  * @property {'rtl'} [direction] - Base direction of the line (right-to-left chunks only)
- * @property {number} [inlineStartX] - Where the line starts in reading order (right-to-left chunks only)
+ * @property {number} [inlineStartX] - Where the line starts in reading order (right-to-left and centred or right-aligned chunks only)
  * @property {number} [inlineStart] - Y position where the column's text starts (vertical chunks only)
  * @property {number} [inlineSize] - Length of the column's text (vertical chunks only)
  */

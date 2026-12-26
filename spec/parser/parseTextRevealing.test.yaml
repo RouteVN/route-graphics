@@ -618,3 +618,161 @@ in:
           src: circle-blue
         offset: 12
 throws: "Input Error: indicator.offset is no longer supported. Use offsetX and offsetY."
+---
+case: Test parsing center-aligned text-revealing with several lines
+in:
+  - state:
+      id: tr-align-center
+      type: text-revealing
+      content:
+        - text: |-
+            A longer line
+            Two
+      x: 100
+      'y': 100
+      width: 400
+      textStyle:
+        fontSize: 24
+        fill: '#333333'
+        fontFamily: Arial
+        align: center
+out:
+  id: tr-align-center
+  type: text-revealing
+  width: 400
+  height: 58
+  x: 100
+  'y': 100
+  originX: 0
+  originY: 0
+  alpha: 1
+  rotation: 0
+  content:
+    - lineParts:
+        - text: A longer line
+          textStyle:
+            fill: '#333333'
+            fontFamily: Arial
+            fontSize: 24
+            align: center
+            lineHeight: 29
+            wordWrap: true
+            breakWords: false
+            strokeColor: transparent
+            strokeWidth: 0
+            wordWrapWidth: 400
+          x: 129
+          'y': 0
+      'y': 0
+      lineMaxHeight: 29
+      inlineStartX: 129
+    - lineParts:
+        - text: Two
+          textStyle:
+            fill: '#333333'
+            fontFamily: Arial
+            fontSize: 24
+            align: center
+            lineHeight: 29
+            wordWrap: true
+            breakWords: false
+            strokeColor: transparent
+            strokeWidth: 0
+            wordWrapWidth: 400
+          x: 177
+          'y': 29
+      'y': 29
+      lineMaxHeight: 29
+      inlineStartX: 177
+  textStyle:
+    fill: '#333333'
+    fontFamily: Arial
+    fontSize: 24
+    align: center
+    lineHeight: 1.2
+    wordWrap: true
+    breakWords: false
+    strokeColor: transparent
+    strokeWidth: 0
+    wordWrapWidth: 0
+  speed: 50
+  revealEffect: typewriter
+---
+case: Test parsing right-aligned text-revealing with several lines
+in:
+  - state:
+      id: tr-align-right
+      type: text-revealing
+      content:
+        - text: |-
+            A longer line
+            Two
+      x: 100
+      'y': 100
+      width: 400
+      textStyle:
+        fontSize: 24
+        fill: '#333333'
+        fontFamily: Arial
+        align: right
+out:
+  id: tr-align-right
+  type: text-revealing
+  width: 400
+  height: 58
+  x: 100
+  'y': 100
+  originX: 0
+  originY: 0
+  alpha: 1
+  rotation: 0
+  content:
+    - lineParts:
+        - text: A longer line
+          textStyle:
+            fill: '#333333'
+            fontFamily: Arial
+            fontSize: 24
+            align: right
+            lineHeight: 29
+            wordWrap: true
+            breakWords: false
+            strokeColor: transparent
+            strokeWidth: 0
+            wordWrapWidth: 400
+          x: 258
+          'y': 0
+      'y': 0
+      lineMaxHeight: 29
+      inlineStartX: 258
+    - lineParts:
+        - text: Two
+          textStyle:
+            fill: '#333333'
+            fontFamily: Arial
+            fontSize: 24
+            align: right
+            lineHeight: 29
+            wordWrap: true
+            breakWords: false
+            strokeColor: transparent
+            strokeWidth: 0
+            wordWrapWidth: 400
+          x: 354
+          'y': 29
+      'y': 29
+      lineMaxHeight: 29
+      inlineStartX: 354
+  textStyle:
+    fill: '#333333'
+    fontFamily: Arial
+    fontSize: 24
+    align: right
+    lineHeight: 1.2
+    wordWrap: true
+    breakWords: false
+    strokeColor: transparent
+    strokeWidth: 0
+    wordWrapWidth: 0
+  speed: 50
+  revealEffect: typewriter

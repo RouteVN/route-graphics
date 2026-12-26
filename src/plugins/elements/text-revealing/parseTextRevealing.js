@@ -335,6 +335,16 @@ const measureFirstLine = (text, textStyle, sourceStart, sourceLevels) => {
   };
 };
 
+const measureWithoutWrapping = (text, textStyle) =>
+  CanvasTextMetrics.measureText(
+    text,
+    new TextStyle({
+      ...toPixiTextStyle(textStyle, { includeShadow: false }),
+      wordWrap: false,
+      breakWords: false,
+    }),
+  );
+
 /**
  * Creates text chunks (lines) from content segments
  * @param {Array} segments - Text segments with styles
@@ -471,13 +481,9 @@ export const createTextChunks = (
     }
 
     //Get the height with now wrapping
-    const measurementsWithNoWrapping = CanvasTextMetrics.measureText(
+    const measurementsWithNoWrapping = measureWithoutWrapping(
       textPart,
-      new TextStyle({
-        ...toPixiTextStyle(segment.textStyle, { includeShadow: false }),
-        wordWrap: false,
-        breakWords: false,
-      }),
+      segment.textStyle,
     );
     const partWidth = Math.max(
       0,
@@ -599,6 +605,53 @@ export const createTextChunks = (
     width: Math.max(maxTotalWidth, minimumWidth),
     height: finalHeight,
   };
+};
+
+// Whitespace at the end of a line is not visible and does not count, so the
+// space before a wrapped word does not push its line off centre.
+const getVisibleLineWidth = (lineParts) => {
+  for (let index = lineParts.length - 1; index >= 0; index--) {
+    const { text, textStyle, x } = lineParts[index];
+    const visibleText = text.trimEnd();
+
+    if (visibleText.length > 0) {
+      return x + measureWithoutWrapping(visibleText, textStyle).width;
+    }
+  }
+
+  return 0;
+};
+
+/**
+ * Move the lines of left-to-right text to the centre or the right of their
+ * box. The whole line is known here, so a reveal draws every character where
+ * it will stay. A line wider than the box keeps starting at its left edge.
+ *
+ * @param {Array} chunks - Chunks from createTextChunks
+ * @param {Object} options
+ * @param {string} options.align - `left`, `center` or `right`
+ * @param {number} options.width - Width of the box lines are aligned in
+ * @returns {Array} Chunks with moved parts
+ */
+const alignTextChunks = (chunks, { align, width }) => {
+  if (align !== "center" && align !== "right") return chunks;
+
+  return chunks.map((chunk) => {
+    const free = Math.max(0, width - getVisibleLineWidth(chunk.lineParts));
+    const inlineStartX = Math.round(align === "center" ? free / 2 : free);
+
+    return {
+      ...chunk,
+      inlineStartX,
+      lineParts: chunk.lineParts.map((part) => ({
+        ...part,
+        x: part.x + inlineStartX,
+        ...(part.furigana && {
+          furigana: { ...part.furigana, x: part.furigana.x + inlineStartX },
+        }),
+      })),
+    };
+  });
 };
 
 // Resolve the paragraph using the original kind of space at segment ends.
@@ -739,14 +792,18 @@ export const parseTextRevealing = ({ state }) => {
   const finalWidth = state.width || calculatedWidth;
   // Right-to-left lines start at the right edge of the text box.
   const align = resolveDirectionalAlign(direction, state.textStyle?.align);
-  const chunks = rtl
-    ? applyBidiLayout(logicalLayout.chunks, {
-        direction,
-        width: finalWidth,
-        align,
-        sourceLevels,
-      }).chunks
-    : logicalLayout.chunks;
+  let chunks = logicalLayout.chunks;
+
+  if (rtl) {
+    chunks = applyBidiLayout(chunks, {
+      direction,
+      width: finalWidth,
+      align,
+      sourceLevels,
+    }).chunks;
+  } else if (!vertical) {
+    chunks = alignTextChunks(chunks, { align, width: finalWidth });
+  }
 
   const finalHeight = vertical
     ? state.height || calculatedHeight

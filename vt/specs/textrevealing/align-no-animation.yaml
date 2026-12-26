@@ -1,0 +1,149 @@
+---
+title: Text Revealing - Aligned Without Animation
+description: Left, center and right aligned text that appears at once; colored indicator assets are intentional.
+specs:
+  - every line should be lined up in its grey box on the first frame
+  - the complete indicator should sit after the last line
+steps:
+  - action: screenshot
+---
+states:
+  - elements:
+      - id: box-left
+        type: rect
+        x: 40
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-left
+        type: text-revealing
+        x: 40
+        "y": 100
+        width: 360
+        speed: 50
+        revealEffect: none
+        textStyle:
+          align: left
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
+      - id: box-center
+        type: rect
+        x: 450
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-center
+        type: text-revealing
+        x: 450
+        "y": 100
+        width: 360
+        speed: 50
+        revealEffect: none
+        textStyle:
+          align: center
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
+      - id: box-right
+        type: rect
+        x: 860
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-right
+        type: text-revealing
+        x: 860
+        "y": 100
+        width: 360
+        speed: 50
+        revealEffect: none
+        textStyle:
+          align: right
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
