@@ -12,7 +12,10 @@ import { getCharacterXPositionInATextObject } from "../../../util/getCharacterXP
 import abortableSleep from "../../../util/abortableSleep";
 import { toPixiTextStyle } from "../../../util/toPixiTextStyle.js";
 import { applyTextDecoration } from "../../../util/applyTextDecoration.js";
-import { applyTextPartTransform } from "../text/verticalTextLayout.js";
+import {
+  applyTextPartTransform,
+  isVerticalWritingMode,
+} from "../text/verticalTextLayout.js";
 import {
   getTextPartLeadingEdge,
   setTextPartText,
@@ -506,6 +509,20 @@ const getIndicatorLineY = (indicatorSprite, chunk) => {
   return chunk.y + Math.max(0, lineHeight - indicatorHeight);
 };
 
+// Where a left-to-right line starts. Without any text, that is where the
+// first line would start.
+const getLineStartX = (chunk, element) => {
+  if (chunk) return chunk.inlineStartX ?? 0;
+  if (!element || isVerticalWritingMode(element)) return 0;
+
+  const width = Math.max(0, element.width ?? 0);
+
+  if (element.textStyle?.align === "center") return Math.round(width / 2);
+  if (element.textStyle?.align === "right") return width;
+
+  return 0;
+};
+
 // In a vertical column the indicator follows the text downwards, centred on
 // the column. `offsetX` keeps meaning "along the text" (down) and `offsetY`
 // "towards the next column" (left for vertical-rl, right for vertical-lr).
@@ -519,7 +536,7 @@ const positionIndicatorForChunk = (
   // the line the indicator was last placed on.
   const rtl = chunk ? chunk.direction === "rtl" : element?.direction === "rtl";
 
-  indicatorSprite[TEXT_REVEAL_INDICATOR_LINE] = { chunk, rtl };
+  indicatorSprite[TEXT_REVEAL_INDICATOR_LINE] = { chunk };
 
   if (chunk?.vertical) {
     indicatorSprite.x =
@@ -539,7 +556,7 @@ const positionIndicatorForChunk = (
       Math.max(0, indicatorSprite?.width ?? 0) -
       indicatorOffsets.x;
   } else {
-    indicatorSprite.x = indicatorOffsets.x;
+    indicatorSprite.x = getLineStartX(chunk, element) + indicatorOffsets.x;
   }
 
   indicatorSprite.y =
@@ -626,14 +643,8 @@ const positionIndicatorAtTextEnd = (
   indicatorOffsets,
 ) => {
   if (!lastTextObject || lastTextObject.text.length === 0) {
-    // Nothing is shown; a vertical column and a right-to-left line keep the
-    // indicator at their start, where positionIndicatorForChunk put it.
-    if (
-      !getVerticalPart(lastTextObject) &&
-      !indicatorSprite[TEXT_REVEAL_INDICATOR_LINE]?.rtl
-    ) {
-      indicatorSprite.x = indicatorOffsets.x;
-    }
+    // Nothing is shown; the indicator stays at the start of its line, where
+    // positionIndicatorForChunk put it.
     return;
   }
 

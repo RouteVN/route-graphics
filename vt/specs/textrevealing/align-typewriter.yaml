@@ -1,0 +1,209 @@
+---
+title: Text Revealing - Aligned Typewriter
+description: Left, center and right aligned typewriter text with wrapped lines, mixed sizes and furigana; colored indicator assets are intentional.
+specs:
+  - every line should be lined up in its grey box, wrapped lines included
+  - a character should appear where it stays, so shown text never moves sideways
+  - rendering the same state again should resume the reveal without moving text
+  - the indicator should follow the last shown character of the line
+steps:
+  - action: screenshot
+  - action: customEvent
+    name: vtInstallTimeoutClock
+  - action: keypress
+    key: "n"
+  - action: assert
+    type: js
+    fn: vtAssert.renderReady
+    value: true
+  - action: customEvent
+    name: vtAdvanceTimeoutClock
+    detail:
+      deltaMS: 600
+  - action: assert
+    type: js
+    fn: vtAssert.timersIdle
+    value: true
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 16
+  - action: screenshot
+  - action: keypress
+    key: "n"
+  - action: assert
+    type: js
+    fn: vtAssert.renderReady
+    value: true
+  - action: customEvent
+    name: vtAdvanceTimeoutClock
+    detail:
+      deltaMS: 1100
+  - action: assert
+    type: js
+    fn: vtAssert.timersIdle
+    value: true
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 16
+  - action: screenshot
+  - action: customEvent
+    name: vtAdvanceTimeoutClock
+    detail:
+      deltaMS: 30000
+  - action: assert
+    type: js
+    fn: vtAssert.timersIdle
+    value: true
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 16
+  - action: screenshot
+---
+states:
+  - id: blank
+    elements: []
+  - id: typing
+    elements: &aligned
+      - id: box-left
+        type: rect
+        x: 40
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-left
+        type: text-revealing
+        x: 40
+        "y": 100
+        width: 360
+        speed: 40
+        revealEffect: typewriter
+        textStyle:
+          align: left
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
+      - id: box-center
+        type: rect
+        x: 450
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-center
+        type: text-revealing
+        x: 450
+        "y": 100
+        width: 360
+        speed: 40
+        revealEffect: typewriter
+        textStyle:
+          align: center
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
+      - id: box-right
+        type: rect
+        x: 860
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-right
+        type: text-revealing
+        x: 860
+        "y": 100
+        width: 360
+        speed: 40
+        revealEffect: typewriter
+        textStyle:
+          align: right
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
+  - id: same-elements
+    elements: *aligned

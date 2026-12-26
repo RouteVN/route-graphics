@@ -1,0 +1,174 @@
+---
+title: Text Revealing - Aligned Soft Wipe
+description: Left, center and right aligned soft wipe text, rendered again half way with the same state; colored indicator assets are intentional.
+specs:
+  - each line should be wiped in from its own start
+  - rendering the same state again should resume the wipe without moving text
+  - the indicator should end after the last line
+steps:
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 1200
+  - action: screenshot
+  - action: keypress
+    key: "n"
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 1
+  - action: screenshot
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 900
+  - action: screenshot
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 8000
+  - action: screenshot
+---
+states:
+  - id: first
+    elements: &aligned
+      - id: box-left
+        type: rect
+        x: 40
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-left
+        type: text-revealing
+        x: 40
+        "y": 100
+        width: 360
+        speed: 40
+        revealEffect: softWipe
+        textStyle:
+          align: left
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
+      - id: box-center
+        type: rect
+        x: 450
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-center
+        type: text-revealing
+        x: 450
+        "y": 100
+        width: 360
+        speed: 40
+        revealEffect: softWipe
+        textStyle:
+          align: center
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
+      - id: box-right
+        type: rect
+        x: 860
+        "y": 100
+        width: 360
+        height: 330
+        fill: "#333333"
+      - id: line-right
+        type: text-revealing
+        x: 860
+        "y": 100
+        width: 360
+        speed: 40
+        revealEffect: softWipe
+        textStyle:
+          align: right
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Every line of this wrapped dialogue is lined up in its "
+          - text: "own box"
+            textStyle:
+              fontSize: 36
+              fontWeight: bold
+          - text: ", also with "
+          - text: "漢字"
+            furigana:
+              text: "かんじ"
+              textStyle:
+                fontSize: 12
+                fill: "#D9D9D9"
+                fontFamily: Arial
+          - text: ".\nLast line"
+  - id: same-elements
+    elements: *aligned

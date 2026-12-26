@@ -1,0 +1,261 @@
+---
+title: Text Revealing - Alignment Changes
+description: Alignment changes on shown text, a reveal that continues from an offset, and empty text; colored indicator assets are intentional.
+specs:
+  - the first box should go from centered to right aligned text
+  - the second box should go from right aligned to centered text
+  - the third box should show the indicator in its center until it gets text
+steps:
+  - action: customEvent
+    name: vtInstallTimeoutClock
+  - action: customEvent
+    name: vtAdvanceTimeoutClock
+    detail:
+      deltaMS: 100
+  - action: assert
+    type: js
+    fn: vtAssert.timersIdle
+    value: true
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 16
+  - action: screenshot
+  - action: keypress
+    key: "n"
+  - action: assert
+    type: js
+    fn: vtAssert.renderReady
+    value: true
+  - action: customEvent
+    name: vtAdvanceTimeoutClock
+    detail:
+      deltaMS: 60
+  - action: assert
+    type: js
+    fn: vtAssert.timersIdle
+    value: true
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 16
+  - action: screenshot
+  - action: customEvent
+    name: vtAdvanceTimeoutClock
+    detail:
+      deltaMS: 5000
+  - action: assert
+    type: js
+    fn: vtAssert.timersIdle
+    value: true
+  - action: customEvent
+    name: snapShotKeyFrame
+    detail:
+      deltaMS: 16
+  - action: screenshot
+---
+states:
+  - id: center
+    elements:
+      - id: box-a
+        type: rect
+        x: 60
+        "y": 120
+        width: 520
+        height: 80
+        fill: "#333333"
+      - id: line-a
+        type: text-revealing
+        x: 60
+        "y": 120
+        width: 520
+        speed: 50
+        revealEffect: none
+        textStyle:
+          align: center
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Start"
+      - id: box-b
+        type: rect
+        x: 660
+        "y": 120
+        width: 520
+        height: 80
+        fill: "#333333"
+      - id: line-b
+        type: text-revealing
+        x: 660
+        "y": 120
+        width: 520
+        speed: 40
+        revealEffect: typewriter
+        initialRevealedCharacters: 3
+        textStyle:
+          align: right
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Start"
+      - id: box-c
+        type: rect
+        x: 60
+        "y": 320
+        width: 520
+        height: 80
+        fill: "#333333"
+      - id: line-c
+        type: text-revealing
+        x: 60
+        "y": 320
+        width: 520
+        speed: 40
+        revealEffect: typewriter
+        textStyle:
+          align: center
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: ""
+  - id: changed
+    elements:
+      - id: box-a
+        type: rect
+        x: 60
+        "y": 120
+        width: 520
+        height: 80
+        fill: "#333333"
+      - id: line-a
+        type: text-revealing
+        x: 60
+        "y": 120
+        width: 520
+        speed: 50
+        revealEffect: none
+        textStyle:
+          align: right
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Start"
+      - id: box-b
+        type: rect
+        x: 660
+        "y": 120
+        width: 520
+        height: 80
+        fill: "#333333"
+      - id: line-b
+        type: text-revealing
+        x: 660
+        "y": 120
+        width: 520
+        speed: 40
+        revealEffect: typewriter
+        initialRevealedCharacters: 3
+        textStyle:
+          align: center
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "Start"
+      - id: box-c
+        type: rect
+        x: 60
+        "y": 320
+        width: 520
+        height: 80
+        fill: "#333333"
+      - id: line-c
+        type: text-revealing
+        x: 60
+        "y": 320
+        width: 520
+        speed: 40
+        revealEffect: typewriter
+        textStyle:
+          align: center
+          fontSize: 26
+          fill: "#FFFFFF"
+          fontFamily: Arial
+          lineHeight: 1.5
+          breakWords: false
+        indicator:
+          revealing:
+            src: circle-red
+            width: 14
+            height: 14
+          complete:
+            src: circle-green
+            width: 14
+            height: 14
+          offsetX: 10
+        content:
+          - text: "No longer empty"

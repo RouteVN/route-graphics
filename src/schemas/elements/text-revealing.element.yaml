@@ -63,7 +63,7 @@ $def:
         type: string
         enum: [left, center, right]
         default: left
-        description: Text alignment
+        description: How each line is placed in the text box. Only the element's own textStyle sets it, not the style of a segment.
       letterSpacing:
         type: number
         default: 0
