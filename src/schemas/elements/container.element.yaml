@@ -128,7 +128,7 @@ properties:
     default: 0
   scroll:
     type: boolean
-    description: Enable scrolling for overflow content. Scroll direction will follow direction property
+    description: Clip overflow content and scroll it by wheel, or by dragging it with a finger or a pen. An axis scrolls when its fixed `width` or `height` is smaller than the content.
     default: false
   anchorToBottom:
     type: boolean

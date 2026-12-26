@@ -1,0 +1,301 @@
+---
+title: Container Touch Scrolling
+description: Dragging a finger scrolls a container and presses none of its items
+specs:
+  - the item under a finger looks pressed until the finger starts to drag
+  - a drag moves the content and the scrollbar thumb with the finger
+  - a drag that ends over an element outside the container presses nothing
+  - in a nested container, a sideways drag moves the row and an upward drag moves the list
+  - a tap after scrolling presses the item that is now under the finger
+steps:
+  - action: customEvent
+    name: clearEvents
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointerdown
+      x: 200
+      "y": 300
+  - action: wait
+    ms: 50
+  - action: screenshot
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointermove
+      x: 200
+      "y": 250
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointermove
+      x: 200
+      "y": 190
+  - action: wait
+    ms: 50
+  - action: screenshot
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointermove
+      x: 500
+      "y": 300
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointermove
+      x: 500
+      "y": 180
+  - action: wait
+    ms: 50
+  - action: screenshot
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointerup
+      x: 500
+      "y": 180
+  - action: assert
+    type: js
+    fn: vtAssert.payloadDeepEquals
+    args:
+      - click
+    value: []
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointerdown
+      x: 950
+      "y": 130
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointermove
+      x: 850
+      "y": 130
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointerup
+      x: 850
+      "y": 130
+  - action: wait
+    ms: 50
+  - action: screenshot
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointerdown
+      x: 850
+      "y": 130
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointermove
+      x: 850
+      "y": 70
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointerup
+      x: 850
+      "y": 70
+  - action: wait
+    ms: 50
+  - action: screenshot
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointerdown
+      x: 200
+      "y": 300
+  - action: customEvent
+    name: vtTouch
+    detail:
+      type: pointerup
+      x: 200
+      "y": 300
+  - action: assert
+    type: js
+    fn: vtAssert.payloadDeepEquals
+    args:
+      - click
+    value:
+      - _event:
+          id: item-4
+        item: item-4
+---
+states:
+  - elements:
+      - id: list
+        type: container
+        x: 80
+        "y": 80
+        width: 260
+        height: 300
+        direction: vertical
+        gapY: 10
+        scroll: true
+        scrollbar:
+          vertical:
+            thickness: 16
+            track:
+              src: vertical-idle-bar
+            thumb:
+              src: vertical-idle-thumb
+        children:
+          - id: item-1
+            type: rect
+            width: 260
+            height: 90
+            fill: "#4D4D4D"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: item-1
+          - id: item-2
+            type: rect
+            width: 260
+            height: 90
+            fill: "#737373"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: item-2
+          - id: item-3
+            type: rect
+            width: 260
+            height: 90
+            fill: "#A6A6A6"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: item-3
+          - id: item-4
+            type: rect
+            width: 260
+            height: 90
+            fill: "#4D4D4D"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: item-4
+          - id: item-5
+            type: rect
+            width: 260
+            height: 90
+            fill: "#737373"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: item-5
+          - id: item-6
+            type: rect
+            width: 260
+            height: 90
+            fill: "#A6A6A6"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: item-6
+      - id: outside
+        type: rect
+        x: 420
+        "y": 80
+        width: 200
+        height: 300
+        fill: "#737373"
+        click:
+          fill: "#FFFFFF"
+          payload:
+            item: outside
+      - id: nested
+        type: container
+        x: 700
+        "y": 80
+        width: 300
+        height: 300
+        direction: vertical
+        gapY: 10
+        scroll: true
+        children:
+          - id: row
+            type: container
+            width: 300
+            height: 90
+            direction: horizontal
+            gapX: 10
+            scroll: true
+            children:
+              - id: card-1
+                type: rect
+                width: 120
+                height: 90
+                fill: "#4D4D4D"
+                click:
+                  fill: "#FFFFFF"
+                  payload:
+                    item: card-1
+              - id: card-2
+                type: rect
+                width: 120
+                height: 90
+                fill: "#737373"
+                click:
+                  fill: "#FFFFFF"
+                  payload:
+                    item: card-2
+              - id: card-3
+                type: rect
+                width: 120
+                height: 90
+                fill: "#A6A6A6"
+                click:
+                  fill: "#FFFFFF"
+                  payload:
+                    item: card-3
+              - id: card-4
+                type: rect
+                width: 120
+                height: 90
+                fill: "#4D4D4D"
+                click:
+                  fill: "#FFFFFF"
+                  payload:
+                    item: card-4
+          - id: nested-item-1
+            type: rect
+            width: 300
+            height: 90
+            fill: "#4D4D4D"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: nested-item-1
+          - id: nested-item-2
+            type: rect
+            width: 300
+            height: 90
+            fill: "#737373"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: nested-item-2
+          - id: nested-item-3
+            type: rect
+            width: 300
+            height: 90
+            fill: "#A6A6A6"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: nested-item-3
+          - id: nested-item-4
+            type: rect
+            width: 300
+            height: 90
+            fill: "#4D4D4D"
+            click:
+              fill: "#FFFFFF"
+              payload:
+                item: nested-item-4

@@ -1,4 +1,5 @@
 import { normalizeVolume } from "../../../util/normalizeVolume.js";
+import { setOwnsDrag } from "../util/dragOwner.js";
 import { isPrimaryPointerEvent } from "../util/isPrimaryPointerEvent.js";
 import {
   createHoverStateController,
@@ -216,6 +217,7 @@ const syncBinding = (binding, { app, element, eventHandler }) => {
   binding.rect._cleanupScrollInteraction?.();
   binding.rect.eventMode = "static";
   setHoverPassThrough(binding.rect, isHoverOnlyInteraction(element));
+  setOwnsDrag(binding.rect, Boolean(element.drag));
 
   if (element.scrollUp || element.scrollDown) {
     setupScrollInteraction({
@@ -244,6 +246,7 @@ export const cleanupRectInteractions = (rect) => {
   setRectInteractionActive(rect, "click", false);
   setRectInteractionActive(rect, "rightClick", false);
   setHoverPassThrough(rect, false);
+  setOwnsDrag(rect, false);
   rect.eventMode = "auto";
   rect.cursor = "auto";
   rect.hitArea = null;

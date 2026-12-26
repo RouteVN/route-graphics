@@ -1,4 +1,5 @@
 import { Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
+import { setOwnsDrag } from "../../util/dragOwner.js";
 import { DEFAULT_SCROLLBAR_BUTTON_STEP } from "./scrollbarDefaults.js";
 
 const DEFAULT_MIN_THUMB_SIZE = 24;
@@ -92,6 +93,7 @@ const createVerticalScrollbar = ({ controller }) => {
   });
   root.eventMode = "static";
   root.cursor = "pointer";
+  setOwnsDrag(root, true);
 
   const track = createScrollSprite({
     label: labels.track,
@@ -508,6 +510,7 @@ export const setupScrolling = ({
       contentContainer,
       clip,
       element,
+      interactive,
       totalWidth,
       totalHeight,
       viewportWidth: element.width || totalWidth,

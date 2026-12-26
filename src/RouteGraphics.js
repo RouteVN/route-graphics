@@ -52,6 +52,7 @@ import { createBoundedVideoAlphaModeDetector } from "./plugins/elements/video/vi
 import { hitTestElementBounds as hitTestElementBoundsInTree } from "./util/hitTestElementBounds.js";
 import { setShaderTimeInTree } from "./plugins/elements/util/shaderFilterEffect.js";
 import { installHoverPassThrough } from "./plugins/elements/util/hoverPassThrough.js";
+import { installTouchScrolling } from "./plugins/elements/container/util/touchScrolling.js";
 import { validateShaderAnimationBindings } from "./plugins/elements/util/shaderStateValidation.js";
 import { validateShaderProgramsForRenderer } from "./renderer/pixi/shaderProgramValidation.js";
 import { describeReleasedTextures } from "./util/releasedTextureDiagnostics.js";
@@ -429,6 +430,11 @@ const createRouteGraphics = () => {
    * @type {(event: MouseEvent) => void | undefined}
    */
   let canvasContextMenuListener;
+
+  /**
+   * @type {(() => void) | undefined}
+   */
+  let uninstallTouchScrolling;
 
   /**
    * @type {(event: Event) => void | undefined}
@@ -1472,6 +1478,10 @@ const createRouteGraphics = () => {
       event.preventDefault();
     };
     app.canvas.addEventListener("contextmenu", canvasContextMenuListener);
+    uninstallTouchScrolling = installTouchScrolling({
+      boundary: app.renderer?.events?.rootBoundary,
+      canvas: app.canvas,
+    });
     canvasWebglContextLostListener = (event) => {
       event.preventDefault();
       const payload = {};
@@ -1608,6 +1618,8 @@ const createRouteGraphics = () => {
       app.ticker.remove(frameTickerListener);
       frameTickerListener = undefined;
     }
+    uninstallTouchScrolling?.();
+    uninstallTouchScrolling = undefined;
     if (canvasContextMenuListener && app?.canvas) {
       app.canvas.removeEventListener("contextmenu", canvasContextMenuListener);
       canvasContextMenuListener = undefined;

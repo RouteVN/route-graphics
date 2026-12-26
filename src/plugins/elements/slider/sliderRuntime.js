@@ -3,6 +3,7 @@ import {
   clearInheritedHoverTarget,
   createHoverStateController,
 } from "../util/hoverInheritance.js";
+import { setOwnsDrag } from "../util/dragOwner.js";
 import { normalizeVolume } from "../../../util/normalizeVolume.js";
 
 const BAR_PADDING = 0;
@@ -573,6 +574,7 @@ export const bindSliderInteractions = ({
   }
 
   runtime.listenersBound = true;
+  setOwnsDrag(sliderContainer, true);
 
   const onChangeFromGlobalPoint = (globalPoint) => {
     const { sliderComputedNode: currentNode } = runtime;

@@ -12,6 +12,7 @@ import {
   getElementTransformTargetState,
 } from "../util/transform.js";
 import { prepareShaderFilterAnimationTargets } from "../util/shaderFilterEffect.js";
+import { setOwnsDrag } from "../util/dragOwner.js";
 
 const emitInputEvent = ({
   eventHandler,
@@ -220,6 +221,7 @@ export const updateInput = ({
     runtime.element = nextRuntimeElement;
     container.label = nextElement.id;
     container.cursor = nextElement.disabled ? "default" : "text";
+    setOwnsDrag(container, nextElement.disabled !== true);
     container.alpha = nextElement.alpha;
     applyElementTransform(container, nextElement);
 

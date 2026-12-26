@@ -36,7 +36,7 @@ Try it in the [Playground](/playground/?template=container-layout).
 | `gapX`             | number                                   | No                  | `0`            | Horizontal spacing between children, and between wrapped columns.                               |
 | `gapY`             | number                                   | No                  | `0`            | Vertical spacing between children, and between wrapped rows.                                    |
 | `rotation`         | number                                   | No                  | `0`            | Degrees.                                                                                        |
-| `scroll`           | boolean                                  | No                  | `false`        | Enables clipping and wheel scrolling for overflow.                                              |
+| `scroll`           | boolean                                  | No                  | `false`        | Clips overflow and scrolls it by wheel, touch or pen. See [Scrolling](#scrolling).              |
 | `scrollbar`        | object                                   | No                  | -              | Optional custom vertical scrollbar chrome for overflow.                                         |
 | `hover`            | object                                   | No                  | -              | Hover event config. Supports `inheritToChildren`.                                               |
 | `click`            | object                                   | No                  | -              | Click event config. Supports `inheritToChildren`.                                               |
@@ -54,8 +54,25 @@ blur. See [Shaders](/docs/guides/shaders/) for the shader interface.
 - `readingDirection: rtl` lays a `horizontal` or `vertical` container out from its right edge. See [Right-To-Left Layout](#right-to-left-layout).
 - `gapX` controls horizontal spacing. `gapY` controls vertical spacing. Legacy `gap` is not supported.
 - Child nodes are parsed with the active parser plugin set.
-- `scrollbar.vertical` renders on top of the viewport edge. It syncs with wheel scrolling, thumb dragging, track clicks, and optional start/end buttons.
+- `scrollbar.vertical` renders on top of the viewport edge. It syncs with wheel and touch scrolling, thumb dragging, track clicks, and optional start/end buttons.
 - `scrollUp` and `scrollDown` emit semantic wheel events. They are independent of `scroll: true`, which controls overflow clipping and content movement.
+
+## Scrolling
+
+`scroll: true` scrolls along an axis that has a fixed size, `width` or `height`, smaller than the content. Without a fixed size the container grows with its children and there is nothing to scroll.
+
+- **Mouse**: the wheel, and the [scrollbar](#scrollbar-notes) if there is one. Dragging the content with a mouse does not scroll it.
+- **Finger or pen**: drag the content. It follows the finger and stops when the finger lifts.
+
+A press becomes a drag once the finger has moved more than 10 CSS pixels. A shorter press is a tap and clicks the element under it. A drag never clicks: the pressed element is released as if the finger had left it, and no element gets the rest of the gesture.
+
+When several elements could use the same drag, it is decided by where the drag starts:
+
+1. A `slider`, a `rect` with `drag`, an enabled `input` and the scrollbar keep it. The containers around them do not scroll.
+2. Otherwise, the innermost scrolling container that can still move in the direction of the drag scrolls. In a horizontal row inside a vertical list, a sideways drag moves the row and an upward drag moves the list.
+3. If all of them are at their end, the innermost one that scrolls along that axis takes it.
+
+The chosen container keeps the drag until the finger lifts, also outside the container or the canvas. A second finger on a container that is being dragged does nothing until the first one lifts; it then takes over.
 
 ## Right-To-Left Layout
 

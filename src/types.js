@@ -427,7 +427,7 @@
  * @typedef {Object} SetupScrollingOptions
  * @property {Container} container - The PIXI Container to enable scrolling on
  * @property {ContainerElement} element - The container element
- * @property {boolean} [interactive] - Enable wheel interaction when viewport is active
+ * @property {boolean} [interactive] - Enable wheel and touch interaction when viewport is active
  * @property {boolean} [allowViewportWithoutScroll] - Allow masked viewport without scroll=true
  * @property {{ scrollXOffset?: number, scrollYOffset?: number, wasAtHorizontalEnd?: boolean, wasAtVerticalEnd?: boolean } | null} [previousState]
  */
