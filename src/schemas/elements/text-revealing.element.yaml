@@ -349,7 +349,7 @@ properties:
       stopTiming:
         type: string
         enum: [loopEnd, immediate]
-        description: When to stop the reveal sound after the text reveal completes. loopEnd finishes the active loop iteration; immediate interrupts playback. Abort, update, and deletion always stop immediately.
+        description: When to stop the reveal sound after the text reveal completes. loopEnd finishes the active loop iteration; immediate interrupts playback. Abort, update, and deletion always stop immediately. An immediate stop fades out over 5 ms, so that it does not pop.
         default: loopEnd
   textStyle:
     "$ref": "#/$def/textStyle"

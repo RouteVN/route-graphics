@@ -171,10 +171,47 @@ const serializeError = (error) => ({
   stack: error?.stack,
 });
 
+// Text reveals wait on window timers. Run those on the audio clock, so that a
+// reveal and its sound share one timeline. Zero delays stay native: the
+// deterministic runtime itself yields with them.
+const runWindowTimersOnAudioClock = (runtime) => {
+  const { setTimeout: nativeSetTimeout, clearTimeout: nativeClearTimeout } =
+    globalThis;
+  const audioClockTimers = new Map();
+  let nextTimerId = -1;
+
+  globalThis.setTimeout = (callback, delayMs = 0, ...args) => {
+    if (!(delayMs > 0)) return nativeSetTimeout(callback, delayMs, ...args);
+    const timerId = nextTimerId--;
+    audioClockTimers.set(
+      timerId,
+      runtime.setTimeout(() => {
+        audioClockTimers.delete(timerId);
+        callback(...args);
+      }, delayMs),
+    );
+    return timerId;
+  };
+  globalThis.clearTimeout = (timerId) => {
+    if (!audioClockTimers.has(timerId)) {
+      nativeClearTimeout(timerId);
+      return;
+    }
+    runtime.clearTimeout(audioClockTimers.get(timerId));
+    audioClockTimers.delete(timerId);
+  };
+
+  return () => {
+    globalThis.setTimeout = nativeSetTimeout;
+    globalThis.clearTimeout = nativeClearTimeout;
+  };
+};
+
 const run = async () => {
   let app;
   let runtime;
   let resetAudioRuntime;
+  let restoreWindowTimers;
 
   try {
     if (!spec || typeof spec !== "object") {
@@ -247,6 +284,7 @@ const run = async () => {
       configureAudioRuntime,
       createDeterministicAudioRuntime,
       soundPlugin,
+      textRevealingPlugin,
     } = routeGraphics;
     resetAudioRuntime = routeGraphics.resetAudioRuntime;
 
@@ -265,7 +303,11 @@ const run = async () => {
       backgroundColor: 0x000000,
       rendererPreference: "webgl",
       rendererFallback: true,
-      plugins: { elements: [], animations: [], audio: [soundPlugin] },
+      plugins: {
+        elements: [textRevealingPlugin],
+        animations: [],
+        audio: [soundPlugin],
+      },
       eventHandler: (name, payload) => {
         events.push({ name, payload });
         for (const entry of pendingEventRenders) {
@@ -290,6 +332,7 @@ const run = async () => {
         throw new Error("AVT state times must be unique.");
       }
     }
+    restoreWindowTimers = runWindowTimersOnAudioClock(runtime);
     let resetFailure;
     const renderState = (entry) => {
       if (entry.reset) {
@@ -346,6 +389,7 @@ const run = async () => {
       error: serializeError(error),
     };
   } finally {
+    restoreWindowTimers?.();
     app?.destroy();
     runtime?.destroy();
     resetAudioRuntime?.();

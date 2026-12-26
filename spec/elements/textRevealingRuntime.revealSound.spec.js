@@ -81,6 +81,7 @@ describe("runTextReveal revealSound", () => {
       url: "voice-blip",
       volume: 0.45,
       loop: false,
+      stopFadeMs: 5,
     });
     expect(audioStage.remove).not.toHaveBeenCalled();
 

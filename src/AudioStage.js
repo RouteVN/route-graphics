@@ -54,6 +54,7 @@ import {
   createSoundInstance,
   playSound,
   stopSource,
+  fadeOutSource,
   cleanupSound,
   cleanupChannel,
   schedule,
@@ -1464,8 +1465,21 @@ export const createAudioStage = () => {
     instance.finishingCallbacks.clear();
     forgetOwnedSound(instance);
     cleanupSound(instance);
-    sounds.delete(instance.internalId);
+    if (sounds.get(instance.internalId) === instance) {
+      sounds.delete(instance.internalId);
+    }
     finishingCallbacks.forEach((callback) => callback());
+  };
+
+  // The sound leaves the stage now, so its id can be reused during the fade.
+  const fadeOutStoppedSound = (instance) => {
+    sounds.delete(instance.internalId);
+    const endFade = fadeOutSource(instance);
+    instance.onSourceEnded = () => {
+      endFade();
+      completeRemovedSoundInstance(instance);
+    };
+    return instance.stopFadeMs;
   };
 
   const scheduleRemovedSoundCleanup = (instance, duration) => {
@@ -1489,6 +1503,15 @@ export const createAudioStage = () => {
     instance.finishing = false;
     instance.pendingEnterTransitions = null;
     instance.onSourceEnded = null;
+
+    if (
+      instance.stopFadeMs > 0 &&
+      instance.source &&
+      !instance.sourceEnded &&
+      getAudioContext().state === "running"
+    ) {
+      return fadeOutStoppedSound(instance);
+    }
 
     const volumeTransition = getTransitionPhase(
       effects,
@@ -2562,6 +2585,7 @@ export const createAudioStage = () => {
         element.endAt !== undefined && element.endAt !== null
           ? Math.max(0, toFiniteParamValue(element.endAt, 0))
           : null,
+      stopFadeMs: Math.max(0, toFiniteParamValue(element.stopFadeMs, 0)),
     };
 
     directAudios.set(element.id, audio);
