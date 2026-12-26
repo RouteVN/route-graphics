@@ -122,6 +122,11 @@ different start/end frequencies produce a deterministic chirp. Compressed
 decoder compatibility belongs in browser smoke or unit tests because codec
 output may change across browser versions.
 
+States may contain `text-revealing` elements, to check their `revealSound`. The
+runner drives the typewriter from the audio clock. Give the element a fixed
+`width` that keeps the text on one line, so that font metrics cannot change the
+timing.
+
 Specs must render at least one non-zero PCM sample by default. Use
 `expectSilence: true` only for a fixture whose intended output is complete
 silence; the runner then enforces the inverse assertion.

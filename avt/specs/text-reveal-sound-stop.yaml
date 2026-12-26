@@ -1,0 +1,116 @@
+title: Text reveal sound stops without a pop
+description: >-
+  Every way to stop a reveal sound ramps it down within 5 ms, while the sound of
+  the next line starts at once and at full level. In order: a new line starts,
+  the reveal is skipped, a reveal completes with immediate stop timing, and a
+  new line starts while the previous sound finishes its loop.
+durationMs: 3000
+sampleRate: 48000
+numberOfChannels: 2
+assets:
+  longerThanText:
+    generator: tone
+    frequency: 437
+    durationMs: 2000
+  shorterThanText:
+    generator: tone
+    frequency: 610
+    durationMs: 100
+states:
+  - atMs: 0
+    state:
+      id: first-line
+      animations: []
+      audio: []
+      elements:
+        - id: line
+          type: text-revealing
+          x: 0
+          y: 0
+          width: 2000
+          speed: 40
+          content:
+            - text: The first line is replaced early.
+          textStyle: { fontSize: 16, fontFamily: Arial }
+          revealSound: { src: longerThanText, stopTiming: immediate }
+  - atMs: 400
+    state:
+      id: next-line
+      animations: []
+      audio: []
+      elements:
+        - id: line
+          type: text-revealing
+          x: 0
+          y: 0
+          width: 2000
+          speed: 40
+          content:
+            - text: The second line is skipped.
+          textStyle: { fontSize: 16, fontFamily: Arial }
+          revealSound: { src: shorterThanText, stopTiming: immediate }
+  - atMs: 750
+    state:
+      id: skipped
+      animations: []
+      audio: []
+      elements:
+        - id: line
+          type: text-revealing
+          x: 0
+          y: 0
+          width: 2000
+          speed: 40
+          revealEffect: none
+          content:
+            - text: The second line is skipped.
+          textStyle: { fontSize: 16, fontFamily: Arial }
+          revealSound: { src: shorterThanText, stopTiming: immediate }
+  - atMs: 1000
+    state:
+      id: completes
+      animations: []
+      audio: []
+      elements:
+        - id: line
+          type: text-revealing
+          x: 0
+          y: 0
+          width: 2000
+          speed: 40
+          content:
+            - text: This completes.
+          textStyle: { fontSize: 16, fontFamily: Arial }
+          revealSound: { src: longerThanText, stopTiming: immediate }
+  - atMs: 1700
+    state:
+      id: finishes-loop
+      animations: []
+      audio: []
+      elements:
+        - id: line
+          type: text-revealing
+          x: 0
+          y: 0
+          width: 2000
+          speed: 40
+          content:
+            - text: Finishes.
+          textStyle: { fontSize: 16, fontFamily: Arial }
+          revealSound: { src: longerThanText, stopTiming: loopEnd }
+  - atMs: 2300
+    state:
+      id: replaces-finishing-sound
+      animations: []
+      audio: []
+      elements:
+        - id: line
+          type: text-revealing
+          x: 0
+          y: 0
+          width: 2000
+          speed: 40
+          content:
+            - text: Last line.
+          textStyle: { fontSize: 16, fontFamily: Arial }
+          revealSound: { src: shorterThanText, stopTiming: loopEnd }

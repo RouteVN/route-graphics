@@ -26,6 +26,7 @@ import {
 export const ROOT_CHANNEL_ID = "__route_graphics_audio_root__";
 export const DIRECT_CHANNEL_ID = "__route_graphics_audio_direct__";
 export const CONTROLLED_PROGRESS_INTERVAL_MS = 250;
+const FADED_SOURCE_STOP_DELAY_MS = 1000;
 
 export const getAudioNowMs = () => getAudioRuntime().nowMs();
 export const scheduleTimeout = (callback, delayMs) =>
@@ -807,6 +808,7 @@ export const createSoundInstance = ({ sound, channelNode, internalId }) => {
     playbackRate: sound.playbackRate ?? 1,
     startAt: sound.startAt ?? 0,
     endAt: sound.endAt ?? null,
+    stopFadeMs: sound.stopFadeMs ?? 0,
     channelId: sound.channelId ?? null,
     channelNode,
     gainNode,
@@ -1083,6 +1085,42 @@ export const stopSource = (sound, delayMs = 0) => {
   } catch {
     // Stopping an already-stopped source is harmless for cleanup.
   }
+};
+
+/**
+ * Ramps a playing sound to silence over its `stopFadeMs`, because a waveform
+ * that is cut mid-swing is heard as a pop. The source stops later, unheard.
+ *
+ * The ramp is a buffer that plays into the gain. It starts when the audio
+ * thread reaches it, whereas an AudioParam ramp is tied to `currentTime`, which
+ * can already be past by then. Firefox would skip such a ramp and still pop.
+ *
+ * @returns {() => void} Releases the ramp once the source has ended
+ */
+export const fadeOutSource = (sound) => {
+  const context = getAudioContext();
+  const { sampleRate } = context;
+  const rampFrames = Math.ceil((sound.stopFadeMs / 1000) * sampleRate);
+  const buffer = context.createBuffer(1, rampFrames + 2, sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let frame = 0; frame < samples.length; frame++) {
+    samples[frame] = -Math.min(1, frame / rampFrames);
+  }
+
+  const ramp = context.createBufferSource();
+  ramp.buffer = buffer;
+  // Loop over the silent end, so the sound cannot come back.
+  ramp.loop = true;
+  ramp.loopStart = rampFrames / sampleRate;
+  ramp.loopEnd = buffer.duration;
+  if (!sound.muted) connect(ramp, sound.muteGainNode.gain);
+  ramp.start();
+  stopSource(sound, FADED_SOURCE_STOP_DELAY_MS);
+
+  return () => {
+    ramp.stop();
+    disconnect(ramp);
+  };
 };
 
 export const cleanupSound = (sound) => {

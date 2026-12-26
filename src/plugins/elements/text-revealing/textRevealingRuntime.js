@@ -42,6 +42,8 @@ const TEXT_REVEAL_INDICATOR_PLAYBACK = Symbol("textRevealIndicatorPlayback");
 const TEXT_REVEAL_PART = Symbol("textRevealPart");
 const TEXT_REVEAL_INDICATOR_LINE = Symbol("textRevealIndicatorLine");
 const TEXT_REVEAL_SOUND_ID_PREFIX = "__route_graphics_text_reveal_sound__";
+// The shortest ramp that keeps the click of a cut 60 dB below the sound.
+const TEXT_REVEAL_SOUND_STOP_FADE_MS = 5;
 const DEFAULT_TEXT_REVEAL_SPEED = 50;
 const MIN_TEXT_REVEAL_SPEED = 0;
 const MAX_TEXT_REVEAL_SPEED = 100;
@@ -188,6 +190,7 @@ const startTextRevealSound = ({ app, element }) => {
     url: revealSound.src,
     loop: revealSound.loop ?? true,
     volume,
+    stopFadeMs: TEXT_REVEAL_SOUND_STOP_FADE_MS,
   });
   app.audioStage.tick?.();
   debugRevealSound("registered", {
