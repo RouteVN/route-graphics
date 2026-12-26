@@ -15,6 +15,7 @@ import {
 } from "../util/transform.js";
 import { syncShaderFilters } from "../util/shaderFilterEffect.js";
 import { registerElementCleanup } from "../util/elementResources.js";
+import { setOwnsDrag } from "../util/dragOwner.js";
 
 const emitInputEvent = ({
   eventHandler,
@@ -190,6 +191,7 @@ export const addInput = ({
   container.sortableChildren = true;
   container.eventMode = "static";
   container.cursor = element.disabled ? "default" : "text";
+  setOwnsDrag(container, element.disabled !== true);
   container.alpha = element.alpha;
   applyElementTransform(container, element);
 

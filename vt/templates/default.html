@@ -1057,6 +1057,24 @@
           });
         });
 
+        // The mouse steps of rtgl send no touches. `x` and `y` are canvas
+        // pixels, and `type` is a pointer event type.
+        window.addEventListener("vtTouch", ({ detail }) => {
+          const { left, top } = app.canvas.getBoundingClientRect();
+          app.canvas.dispatchEvent(
+            new PointerEvent(detail.type, {
+              bubbles: true,
+              composed: true,
+              pointerId: 2,
+              pointerType: "touch",
+              button: detail.type === "pointermove" ? -1 : 0,
+              buttons: detail.type === "pointerup" ? 0 : 1,
+              clientX: left + detail.x,
+              clientY: top + detail.y,
+            }),
+          );
+        });
+
         window.addEventListener("primeVtScreenshot", async () => {
           if (typeof window.takeVtScreenshotBase64 !== "function") {
             return;
