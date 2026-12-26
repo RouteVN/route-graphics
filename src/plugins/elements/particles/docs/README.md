@@ -200,6 +200,13 @@ bounds:
     height: 920
 ```
 
+A particle is recycled once it leaves the bounds. One from a source outside the
+bounds is kept until it gets in, unless it cannot get there before its life
+ends. So a source may lie outside the bounds, on any side and at any distance
+that its particles can cover in their lifetime.
+
+Particles on their way in count towards `emission.maxActive`.
+
 ---
 
 ## Sampling And Distributions

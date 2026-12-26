@@ -200,9 +200,22 @@ export const addParticle = ({
 
     let particle = emitter._activeFirst;
     while (particle) {
-      particle.y = emitter.random() * height;
-      particle.age = emitter.random() * particle.maxLife * 0.8;
-      particle = particle.next;
+      const next = particle.next;
+      const spawnedOutside = emitter.isOutsideBounds(particle);
+      const fillY = emitter.random() * height;
+      const lifePassed = emitter.random();
+
+      if (spawnedOutside) {
+        // It still has to travel to the area. Start it where it would be by
+        // now, so that particles arrive from the source without a gap.
+        emitter.advance(particle, lifePassed * particle.maxLife);
+      } else {
+        particle.y = fillY;
+        particle.age = emitter.isOutsideBounds(particle)
+          ? particle.maxLife // Filled past the bounds: gone on first update.
+          : lifePassed * particle.maxLife * 0.8;
+      }
+      particle = next;
     }
   }
 

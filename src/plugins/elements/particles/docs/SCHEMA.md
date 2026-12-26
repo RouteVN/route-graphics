@@ -533,6 +533,13 @@ Controls what happens when particles leave the allowed region.
 
 ### `bounds.mode: recycle`
 
+A particle is recycled once it leaves the bounds. One from a source outside the
+bounds is kept until it gets in, unless it cannot get there before its life
+ends. So a source may lie outside the bounds, on any side and at any distance
+that its particles can cover in their lifetime.
+
+Particles on their way in count towards `emission.maxActive`.
+
 #### `source: area`
 
 Uses the particle element's `width` and `height` as the base region.

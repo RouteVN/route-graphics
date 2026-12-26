@@ -19,6 +19,23 @@ function isTextureSelector(texture) {
   );
 }
 
+// Steps used to move a particle along its path before it is first drawn.
+const ADVANCE_STEPS = 20;
+
+/**
+ * Whether a particle past one side of the bounds stays past it for the rest of
+ * its life. Positive velocity and acceleration point away from the bounds.
+ */
+function staysOutside(distance, velocity, acceleration, timeLeft) {
+  // A particle that moves in but is pushed out is closest when it turns back.
+  const time =
+    velocity < 0 && acceleration > 0
+      ? Math.min(timeLeft, -velocity / acceleration)
+      : timeLeft;
+
+  return distance + (velocity + (acceleration * time) / 2) * time > 0;
+}
+
 /**
  * Particle Emitter
  *
@@ -158,6 +175,18 @@ export class Emitter {
   recycleOnBounds = false;
 
   /**
+   * Constant acceleration of the motion behaviors (pixels/sec²)
+   * @type {{x: number, y: number}}
+   */
+  _acceleration = { x: 0, y: 0 };
+
+  /**
+   * Speed limit of the motion behaviors (0 = no limit)
+   * @type {number}
+   */
+  _maxSpeed = 0;
+
+  /**
    * Seeded random number generator (null = use Math.random)
    * @type {SeededRandom|null}
    */
@@ -221,6 +250,8 @@ export class Emitter {
     this.initBehaviors = [];
     this.updateBehaviors = [];
     this.recycleBehaviors = [];
+    this._acceleration = { x: 0, y: 0 };
+    this._maxSpeed = 0;
 
     if (config.behaviors) {
       for (const behaviorConfig of config.behaviors) {
@@ -246,6 +277,10 @@ export class Emitter {
         if (behavior.recycleParticle) {
           this.recycleBehaviors.push(behavior);
         }
+
+        this._acceleration.x += behavior.accelX ?? 0;
+        this._acceleration.y += behavior.accelY ?? 0;
+        this._maxSpeed = behavior.maxSpeed ?? this._maxSpeed;
       }
     }
 
@@ -416,6 +451,91 @@ export class Emitter {
   }
 
   /**
+   * Whether a particle is outside the spawn bounds
+   * @param {Particle} particle
+   * @returns {boolean}
+   */
+  isOutsideBounds(particle) {
+    const bounds = this.spawnBounds;
+    return (
+      bounds !== null &&
+      (particle.x < bounds.x ||
+        particle.x > bounds.x + bounds.width ||
+        particle.y < bounds.y ||
+        particle.y > bounds.y + bounds.height)
+    );
+  }
+
+  /**
+   * Whether a particle that has not been inside the spawn bounds yet stays
+   * outside until it dies. One from a source outside the bounds is usually on
+   * its way in.
+   * @param {Particle} particle
+   * @returns {boolean}
+   */
+  _neverEnters(particle) {
+    const { x, y, width, height } = this.spawnBounds;
+    const { x: accelX, y: accelY } = this._acceleration;
+    const timeLeft = particle.maxLife - particle.age;
+    let { x: velX, y: velY } = particle.velocity;
+
+    // Motion behaviors limit the starting speed only on their first update.
+    const speed = Math.hypot(velX, velY);
+    if (this._maxSpeed > 0 && speed > this._maxSpeed) {
+      velX *= this._maxSpeed / speed;
+      velY *= this._maxSpeed / speed;
+    }
+
+    const right = x + width;
+    const bottom = y + height;
+    return (
+      (particle.x < x &&
+        staysOutside(x - particle.x, -velX, -accelX, timeLeft)) ||
+      (particle.x > right &&
+        staysOutside(particle.x - right, velX, accelX, timeLeft)) ||
+      (particle.y < y &&
+        staysOutside(y - particle.y, -velY, -accelY, timeLeft)) ||
+      (particle.y > bottom &&
+        staysOutside(particle.y - bottom, velY, accelY, timeLeft))
+    );
+  }
+
+  /**
+   * Age a new particle and move it to where its own motion takes it by then
+   * @param {Particle} particle
+   * @param {number} seconds
+   */
+  advance(particle, seconds) {
+    const deltaSec = seconds / ADVANCE_STEPS;
+    for (let step = 0; step < ADVANCE_STEPS; step++) {
+      if (this.recycleOutsideBounds(particle)) return;
+      particle.age += deltaSec;
+      for (const behavior of this.updateBehaviors) {
+        behavior.updateParticle(particle, deltaSec);
+      }
+    }
+    this.recycleOutsideBounds(particle);
+  }
+
+  /**
+   * Recycle a particle that has left the spawn bounds, or never gets there
+   * @param {Particle} particle
+   * @returns {boolean} Whether it was recycled
+   */
+  recycleOutsideBounds(particle) {
+    if (!this.isOutsideBounds(particle)) {
+      particle.hasEnteredBounds = true;
+      return false;
+    }
+    if (!particle.hasEnteredBounds && !this._neverEnters(particle)) {
+      return false;
+    }
+
+    this.recycle(particle);
+    return true;
+  }
+
+  /**
    * Update emitter and all particles
    * @param {number} deltaSec - Time delta in seconds
    */
@@ -467,18 +587,9 @@ export class Emitter {
       }
 
       // Check bounds if enabled
-      if (this.recycleOnBounds && this.spawnBounds) {
-        const bounds = this.spawnBounds;
-        if (
-          particle.x < bounds.x ||
-          particle.x > bounds.x + bounds.width ||
-          particle.y < bounds.y ||
-          particle.y > bounds.y + bounds.height
-        ) {
-          this.recycle(particle);
-          particle = next;
-          continue;
-        }
+      if (this.recycleOnBounds && this.recycleOutsideBounds(particle)) {
+        particle = next;
+        continue;
       }
 
       // Run update behaviors

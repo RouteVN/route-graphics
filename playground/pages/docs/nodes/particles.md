@@ -113,6 +113,13 @@ Controls what happens when particles leave the allowed region.
 | `padding` | number \| object    | No           | Extra area around the element bounds. |
 | `custom`  | object              | Custom only  | Explicit local-space bounds.          |
 
+A particle is recycled once it leaves the bounds. One from a source outside the
+bounds is kept until it gets in, unless it cannot get there before its life
+ends. So a source may lie outside the bounds, on any side and at any distance
+that its particles can cover in their lifetime.
+
+Particles on their way in count towards `emission.maxActive`.
+
 ## Range Values And Distributions
 
 Many numeric module fields accept either:
