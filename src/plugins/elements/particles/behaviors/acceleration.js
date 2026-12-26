@@ -107,7 +107,7 @@ export class GravityBehavior {
    * @param {number} config.gravity - Gravity strength (pixels/sec²)
    */
   constructor(config) {
-    this.gravity = config.gravity;
+    this.accelY = config.gravity;
   }
 
   initParticles(first) {
@@ -116,7 +116,7 @@ export class GravityBehavior {
 
   updateParticle(particle, deltaSec) {
     // Apply gravity to velocity
-    particle.velocity.y += this.gravity * deltaSec;
+    particle.velocity.y += this.accelY * deltaSec;
 
     // Update position
     particle.x += particle.velocity.x * deltaSec;

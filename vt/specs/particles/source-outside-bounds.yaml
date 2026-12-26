@@ -1,0 +1,317 @@
+---
+title: Particle sources outside the recycle bounds
+specs:
+  - particles from a source above, beside or below the area should keep arriving after the first ones are gone
+  - particles should already be on their way in the first frame
+  - a fountain that shoots out over the top should stay steady, and nothing falls back in
+  - particles should be gone once they leave on the far side
+skipInitialScreenshot: true
+steps:
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 32
+  - action: wait
+    ms: 50
+  - action: customEvent
+    name: "primeVtScreenshot"
+  - action: wait
+    ms: 50
+  - action: screenshot
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: wait
+    ms: 50
+  - action: screenshot
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: customEvent
+    name: "snapShotKeyFrame"
+    detail:
+      deltaMS: 200
+  - action: wait
+    ms: 50
+  - action: screenshot
+---
+states:
+  - elements:
+      - id: stage-bg
+        type: rect
+        x: 0
+        y: 0
+        width: 1280
+        height: 720
+        fill: "#10151f"
+      - id: above-area
+        type: rect
+        x: 60
+        y: 200
+        width: 240
+        height: 400
+        fill: "#1b2536"
+        border:
+          width: 2
+          color: "#41526e"
+      - id: beside-area
+        type: rect
+        x: 370
+        y: 200
+        width: 240
+        height: 400
+        fill: "#1b2536"
+        border:
+          width: 2
+          color: "#41526e"
+      - id: below-area
+        type: rect
+        x: 680
+        y: 200
+        width: 240
+        height: 400
+        fill: "#1b2536"
+        border:
+          width: 2
+          color: "#41526e"
+      - id: fountain-area
+        type: rect
+        x: 990
+        y: 200
+        width: 240
+        height: 400
+        fill: "#1b2536"
+        border:
+          width: 2
+          color: "#41526e"
+      - id: above
+        type: particles
+        x: 60
+        y: 200
+        width: 240
+        height: 400
+        seed: 20260408
+        modules:
+          emission:
+            mode: continuous
+            rate: 45
+            maxActive: 90
+            duration: infinite
+            particleLifetime:
+              min: 1.9
+              max: 2.4
+            source:
+              kind: rect
+              data:
+                x: 0
+                y: -150
+                width: 240
+                height: 10
+          movement:
+            velocity:
+              kind: directional
+              direction: 90
+              speed:
+                min: 220
+                max: 320
+          appearance:
+            texture:
+              shape: circle
+              radius: 5
+              color: "#8fd3ff"
+          bounds:
+            mode: recycle
+            source: area
+            padding: 20
+      - id: beside
+        type: particles
+        x: 370
+        y: 200
+        width: 240
+        height: 400
+        seed: 20260408
+        modules:
+          emission:
+            mode: continuous
+            rate: 45
+            maxActive: 90
+            duration: infinite
+            particleLifetime:
+              min: 1.9
+              max: 2.4
+            source:
+              kind: rect
+              data:
+                x: -60
+                y: 0
+                width: 10
+                height: 400
+          movement:
+            velocity:
+              kind: directional
+              direction: 0
+              speed:
+                min: 110
+                max: 180
+          appearance:
+            texture:
+              shape: circle
+              radius: 5
+              color: "#ffd166"
+          bounds:
+            mode: recycle
+            source: area
+            padding: 20
+      - id: below
+        type: particles
+        x: 680
+        y: 200
+        width: 240
+        height: 400
+        seed: 20260408
+        modules:
+          emission:
+            mode: continuous
+            rate: 45
+            maxActive: 90
+            duration: infinite
+            particleLifetime:
+              min: 1.9
+              max: 2.4
+            source:
+              kind: rect
+              data:
+                x: 0
+                y: 505
+                width: 240
+                height: 10
+          movement:
+            velocity:
+              kind: directional
+              direction: -90
+              speed:
+                min: 220
+                max: 320
+          appearance:
+            texture:
+              shape: circle
+              radius: 5
+              color: "#b8f28c"
+          bounds:
+            mode: recycle
+            source: area
+            padding: 20
+      - id: fountain
+        type: particles
+        x: 990
+        y: 200
+        width: 240
+        height: 400
+        seed: 20260408
+        modules:
+          emission:
+            mode: continuous
+            rate: 45
+            maxActive: 90
+            duration: infinite
+            particleLifetime:
+              min: 2.4
+              max: 2.6
+            source:
+              kind: rect
+              data:
+                x: 110
+                y: 380
+                width: 20
+                height: 10
+          movement:
+            velocity:
+              kind: directional
+              direction:
+                min: -95
+                max: -85
+              speed:
+                min: 760
+                max: 800
+            acceleration:
+              x: 0
+              y: 650
+          appearance:
+            texture:
+              shape: circle
+              radius: 5
+              color: "#ff9ecb"
+          bounds:
+            mode: recycle
+            source: area
+            padding: 20

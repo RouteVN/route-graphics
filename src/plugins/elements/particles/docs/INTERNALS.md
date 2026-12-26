@@ -378,6 +378,19 @@ Dead particles are recycled, not destroyed:
 
 This avoids GC pressure from constant object creation.
 
+### Recycling Outside The Bounds
+
+With `recycleOnBounds`, a particle that leaves `spawnBounds` is recycled. One
+that has not been inside yet (`hasEnteredBounds`) is recycled as soon as it
+cannot get in before it dies. The emitter works this out from the particle's
+velocity, its remaining life, and the constant acceleration of its motion
+behaviors, which expose it as `accelX` and `accelY` and their speed limit as
+`maxSpeed`. Only particles on their way in need the calculation.
+
+A continuous emitter with `recycleOnBounds` starts filled. Particles from a
+source inside the bounds are spread over the height of the area. Particles from
+a source outside start along their own path (`advance()`).
+
 ---
 
 ## Visual Testing

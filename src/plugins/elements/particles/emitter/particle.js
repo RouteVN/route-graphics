@@ -44,6 +44,12 @@ export class Particle extends Sprite {
   }
 
   /**
+   * Whether it has been inside the emitter's spawn bounds
+   * @type {boolean}
+   */
+  hasEnteredBounds = false;
+
+  /**
    * Velocity vector
    * @type {{x: number, y: number}}
    */
@@ -87,6 +93,7 @@ export class Particle extends Sprite {
     this.maxLife = maxLife;
     this.age = 0;
     this.oneOverLife = 1 / maxLife;
+    this.hasEnteredBounds = false;
 
     // Reset sprite properties
     this.rotation = 0;
