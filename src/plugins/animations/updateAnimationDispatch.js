@@ -263,9 +263,10 @@ const restoreLiveTweenValues = (
   if (frameValues.length > 0) applyTimelineFrame({ values: frameValues });
 };
 
-const applyBoundTimelineTargetStates = (instance) => {
+const applyBoundTimelineTargetStates = (instance, targetIds) => {
   const values = [];
   for (const track of instance.tracks) {
+    if (targetIds && !targetIds.has(track.target.stableId)) continue;
     const state = track.target.targetState;
     if (state == null) continue;
     const value = track.binding.getTargetStateValue
@@ -284,6 +285,44 @@ const applyBoundTimelineTargetStates = (instance) => {
   }
   if (values.length > 0) {
     applyTimelineFrame({ values });
+  }
+};
+
+/**
+ * Redraws an element before its update animations are dispatched, and puts
+ * back the values on screen of every property they animate, on the element
+ * and on the descendants a portable GSAP timeline targets. The animations
+ * then start from those values and not from the redrawn ones.
+ * @template Result
+ * @param {Object} params
+ * @param {Object} params.element - Pixi display object
+ * @param {Object[]} params.animations - The element's update animations
+ * @param {() => Result} params.redraw
+ * @returns {Result}
+ */
+export const redrawKeepingAnimatedValues = ({
+  element,
+  animations,
+  redraw,
+}) => {
+  const liveTweenValues = captureLiveTweenValues(
+    element,
+    animations,
+    TRANSITION_PROPERTY_PATH_MAP,
+    new Map(
+      animations
+        .filter((animation) => animation.gsap)
+        .map((animation) => [
+          animation.id,
+          compilePortableGsapAnimation(animation),
+        ]),
+    ),
+  );
+
+  try {
+    return redraw();
+  } finally {
+    restoreLiveTweenValues(element, liveTweenValues);
   }
 };
 
@@ -459,7 +498,9 @@ export const dispatchUpdateAnimationsNow = ({
   element,
   targetState,
   targetStates,
+  redrawnTargetIds,
   onComplete,
+  onCancel,
   animationBaseState,
   preparedGsap: stagedGsap = new Map(),
 }) => {
@@ -641,6 +682,13 @@ export const dispatchUpdateAnimationsNow = ({
           (completedAnimation.playback?.continuity === "persistent" ||
             completionTracker.getVersion() === dispatchVersion)
         ) {
+          // Descendants that were redrawn before the animations started end
+          // on their next state, wherever a timeline left them.
+          if (redrawnTargetIds) {
+            for (const { instance } of preparedGsap.values()) {
+              applyBoundTimelineTargetStates(instance, redrawnTargetIds);
+            }
+          }
           // A reverse boundary can release the last player after another
           // player finished forward. Preserve that deferred reconciliation.
           const operation = onComplete?.(completedAnimation);
@@ -658,7 +706,9 @@ export const dispatchUpdateAnimationsNow = ({
       releaseCompletion();
     };
     const cancel = () => {
-      unsettled.delete(animation.id);
+      if (unsettled.delete(animation.id) && unsettled.size === 0) {
+        onCancel?.();
+      }
       releaseCompletion();
     };
     const fail = (error) => {

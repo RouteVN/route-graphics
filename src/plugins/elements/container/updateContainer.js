@@ -12,8 +12,12 @@ import {
 } from "./util/bindContainerInteractions.js";
 import { collectAllElementIds } from "../../../util/collectElementIds.js";
 import { isDeepEqual } from "../../../util/isDeepEqual.js";
-import { dispatchLiveAnimations } from "../../animations/planAnimations.js";
-import { getTargetAnimations } from "../../animations/planAnimations.js";
+import {
+  dispatchLiveAnimations,
+  getLiveAnimations,
+  getTargetAnimations,
+} from "../../animations/planAnimations.js";
+import { redrawKeepingAnimatedValues } from "../../animations/updateAnimationDispatch.js";
 import {
   getBlurTargetState,
   hasBlurUpdateAnimation,
@@ -25,9 +29,11 @@ import {
   hasShaderProgressUpdateAnimation,
   prepareShaderFilterAnimationTargets,
   resetShaderFilterProgress,
+  resizeShaderFilters,
   syncShaderFilters,
 } from "../util/shaderFilterEffect.js";
 import {
+  applyElementPivot,
   applyElementTransform,
   getElementTransformTargetState,
 } from "../util/transform.js";
@@ -36,12 +42,16 @@ import {
   setElementRenderState,
 } from "../elementRenderState.js";
 import {
+  canDrawContentBeforeUpdate,
+  getChangedDescendantIds,
+} from "./util/contentBeforeUpdate.js";
+import {
   getContainerChildAnimations,
   getContainerLiveScaleAnimations,
   getContainerLiveScaleFactor,
   getContainerLiveScaleTargetState,
-  getContainerTweenedElement,
   getContainerTweenStartScale,
+  startsInfiniteUpdate,
 } from "./util/liveContainerScale.js";
 import { hasResumableTextRevealInTree } from "../text-revealing/resumableTree.js";
 
@@ -112,25 +122,33 @@ export const updateContainer = ({
     targetId: prevElement.id,
   });
 
-  const updateElement = () => {
-    let childOperation;
-    if (!isDeepEqual(prevElement, nextElement)) {
-      containerElement.label = nextElement.id;
-      containerElement.alpha = alpha;
-      containerElement.scale.x = 1;
-      containerElement.scale.y = 1;
-      applyElementTransform(containerElement, nextElement);
-      syncBlurEffect(containerElement, nextElement.blur, {
-        force: shouldForceBlur,
-      });
-      syncShaderFilters(containerElement, nextElement.filters, {
-        width: nextElement.width,
-        height: nextElement.height,
-        force: shouldForceShaderProgress,
-        animations,
-        targetId: prevElement.id,
-      });
+  const didChange = !isDeepEqual(prevElement, nextElement);
 
+  // The properties of the container itself, which its animations can tween.
+  const applyOwnProperties = () => {
+    if (!didChange) return;
+
+    containerElement.label = nextElement.id;
+    containerElement.alpha = alpha;
+    containerElement.scale.x = 1;
+    containerElement.scale.y = 1;
+    applyElementTransform(containerElement, nextElement);
+    syncBlurEffect(containerElement, nextElement.blur, {
+      force: shouldForceBlur,
+    });
+    syncShaderFilters(containerElement, nextElement.filters, {
+      width: nextElement.width,
+      height: nextElement.height,
+      force: shouldForceShaderProgress,
+      animations,
+      targetId: prevElement.id,
+    });
+  };
+
+  // What the container shows: its viewport, its interactions and its children.
+  const drawContent = () => {
+    let childOperation;
+    if (didChange) {
       const prevUsesViewport = prevElement.scroll || prevElement.anchorToBottom;
       const nextUsesViewport = nextElement.scroll || nextElement.anchorToBottom;
       const previousScrollState = nextUsesViewport
@@ -244,33 +262,81 @@ export const updateContainer = ({
       });
     }
 
-    const commit = () => {
-      if (signal?.aborted || containerElement.destroyed) return;
-      setElementRenderState(containerElement, nextElement);
-      commitRenderState?.(containerElement);
-    };
-    if (childOperation && typeof childOperation.then === "function")
-      return childOperation.then(commit);
-    commit();
+    return childOperation && typeof childOperation.then === "function"
+      ? childOperation
+      : undefined;
   };
 
-  // Scale tweens are converted for the geometry on screen while they run.
-  const tweenedElement = getContainerTweenedElement({
+  const commit = () => {
+    if (signal?.aborted || containerElement.destroyed) return;
+    setElementRenderState(containerElement, nextElement);
+    commitRenderState?.(containerElement);
+  };
+  const commitAfter = (contentOperation) =>
+    contentOperation ? contentOperation.then(commit) : commit();
+
+  const updateElement = () => {
+    applyOwnProperties();
+    return commitAfter(drawContent());
+  };
+
+  const liveAnimations = getLiveAnimations(animations, prevElement.id);
+  // Dispatching an animation that never ends renders the whole next state.
+  const drawsNextStateFirst = startsInfiniteUpdate({
     animations,
     animationBus,
-    prevElement,
-    nextElement,
+    targetId: prevElement.id,
   });
+  // Any other animation plays over the next content, as a sprite's plays over
+  // its next texture. The container's own properties, tweened or not, keep the
+  // values on screen until the animations end.
+  const drawsContentFirst =
+    !drawsNextStateFirst &&
+    liveAnimations.length > 0 &&
+    canDrawContentBeforeUpdate({
+      animations,
+      prevElement,
+      nextElement,
+      renderContext,
+    });
+  const drawsNextGeometry = drawsNextStateFirst || drawsContentFirst;
+
+  // Scale tweens are converted for the geometry on screen while they run.
   const liveScaleFactor = getContainerLiveScaleFactor(
-    tweenedElement,
+    drawsNextGeometry ? nextElement : prevElement,
     nextElement,
   );
-  // When a loop draws the next state first, other scale tweens still start
-  // from the size on screen.
-  const tweenStartScale =
-    tweenedElement === nextElement
-      ? getContainerTweenStartScale(containerElement, prevElement, nextElement)
-      : undefined;
+  // When the next geometry is drawn first, scale tweens still start from the
+  // size on screen.
+  const tweenStartScale = drawsNextGeometry
+    ? getContainerTweenStartScale(containerElement, prevElement, nextElement)
+    : undefined;
+
+  let contentOperation;
+  if (drawsContentFirst) {
+    contentOperation = redrawKeepingAnimatedValues({
+      element: containerElement,
+      animations: liveAnimations,
+      redraw: drawContent,
+    });
+    if (didChange) {
+      if (tweenStartScale) {
+        containerElement.scale.set(
+          tweenStartScale.scaleX,
+          tweenStartScale.scaleY,
+        );
+      }
+      applyElementPivot(containerElement, nextElement, {
+        baseScaleX: Math.sign(nextElement.scaleX ?? 1),
+        baseScaleY: Math.sign(nextElement.scaleY ?? 1),
+      });
+      resizeShaderFilters(containerElement, nextElement);
+    }
+    // Hit tests read this snapshot, which describes the content on screen.
+    // The renderer's own commit still waits for the animations.
+    setElementRenderState(containerElement, nextElement);
+  }
+
   const dispatched = dispatchLiveAnimations({
     animations: getContainerLiveScaleAnimations(
       animations,
@@ -293,13 +359,27 @@ export const updateContainer = ({
       }),
     },
     targetStates: collectDescendantTargetStates(nextElement.children),
-    onComplete: updateElement,
+    ...(drawsContentFirst
+      ? {
+          redrawnTargetIds: getChangedDescendantIds(prevElement, nextElement),
+          onComplete: () => {
+            applyOwnProperties();
+            return commitAfter(contentOperation);
+          },
+          // The render that cancels the animations may leave this container
+          // unchanged, so it has to reach its next state here.
+          onCancel: () => {
+            if (!containerElement.destroyed) applyOwnProperties();
+          },
+        }
+      : { onComplete: updateElement }),
   });
 
   if (!dispatched) {
     // No animations, update immediately
     return updateElement();
-  } else {
-    deferRenderStateCommit?.();
   }
+
+  deferRenderStateCommit?.();
+  return contentOperation;
 };

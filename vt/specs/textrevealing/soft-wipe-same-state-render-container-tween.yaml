@@ -1,10 +1,10 @@
 ---
 title: Text Revealing - Soft Wipe Same State Render During Container Tween
-description: When the same state renders again with a tween on the line's container, the line keeps the frame it reached until the tween ends, then the wipe continues; colored indicator assets are intentional.
+description: When the same state renders again with a tween on the line's container, the wipe continues from the frame it reached while the tween runs; colored indicator assets are intentional.
 specs:
   - the wipe should be part way through the first line before the second render
-  - during the container tween the line should keep that frame, not show the full text
-  - after the tween the wipe should continue from the same point
+  - during the container tween the wipe should continue from that frame, not restart or show the full text
+  - after the tween the wipe should still be part way through the text
   - the complete indicator should appear after the last line
 steps:
   - action: customEvent
@@ -76,7 +76,7 @@ states:
                   fill: "#FFFFFF"
                   fontFamily: Arial
                   lineHeight: 1.6
-              - text: "The line waits on the frame it reached."
+              - text: "The line goes on from the frame it reached."
                 textStyle:
                   fontSize: 34
                   fill: "#ffd166"

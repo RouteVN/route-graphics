@@ -496,7 +496,7 @@ describe("updateContainer", () => {
     expect(containerElement.scale.y).toBe(1);
   });
 
-  it("commits its rendered snapshot only after an update animation finishes", () => {
+  it("renders its content before an update animation and commits after it", () => {
     const parent = new Container();
     const containerElement = new Container();
     containerElement.label = "container-1";
@@ -526,6 +526,7 @@ describe("updateContainer", () => {
       ],
     };
     const animationBus = { dispatch: vi.fn() };
+    const commitRenderState = vi.fn();
     setElementRenderState(containerElement, prevElement);
 
     updateContainer({
@@ -556,14 +557,19 @@ describe("updateContainer", () => {
         complete: () => {},
       },
       signal: new AbortController().signal,
+      commitRenderState,
     });
 
-    expect(getElementRenderState(containerElement)).toBe(prevElement);
-    expect(renderElements).not.toHaveBeenCalled();
+    // Hit tests read the rendered snapshot, so it describes the content on
+    // screen from the first frame.
+    expect(getElementRenderState(containerElement)).toBe(nextElement);
+    expect(renderElements).toHaveBeenCalledTimes(1);
+    expect(commitRenderState).not.toHaveBeenCalled();
 
     animationBus.dispatch.mock.calls[0][0].payload.onComplete();
 
     expect(getElementRenderState(containerElement)).toBe(nextElement);
     expect(renderElements).toHaveBeenCalledTimes(1);
+    expect(commitRenderState).toHaveBeenCalledTimes(1);
   });
 });
