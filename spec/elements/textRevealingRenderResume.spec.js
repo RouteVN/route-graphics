@@ -201,7 +201,7 @@ describe("text-revealing soft wipe across renders", () => {
     ]);
   });
 
-  it("keeps the wipe's frame while a container tween delays the resume", async () => {
+  it("resumes the wipe while a container tween runs", async () => {
     const renderer = createRenderer();
     const box = {
       id: "box",
@@ -231,18 +231,19 @@ describe("text-revealing soft wipe across renders", () => {
       ],
     });
 
-    // The text updates when the container tween ends. Until then the line
-    // shows the frame it reached instead of all of its text.
-    expect(renderer.getWipe("line")).toBeUndefined();
+    // The line goes on from the frame it reached instead of showing all of
+    // its text, and does not wait for the container tween.
+    expect(renderer.getWipe("line")).toMatchObject({
+      currentTime: duration * 0.4,
+    });
     expect(renderer.getLineMasks("line").every(Boolean)).toBe(true);
     expect(renderer.getIndicatorPosition("line")).toEqual(reachedPosition);
 
     renderer.animationBus.tick(300);
     await settle();
-    renderer.animationBus.flush();
 
     expect(renderer.getWipe("line")).toMatchObject({
-      currentTime: duration * 0.4,
+      currentTime: duration * 0.4 + 300,
     });
     expect(renderer.renderCompletes).toEqual([{ id: "first", aborted: true }]);
 
