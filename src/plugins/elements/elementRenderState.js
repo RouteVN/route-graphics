@@ -471,23 +471,6 @@ export const moveRenderParent = ({ renderContext, from, to }) => {
   }
 };
 
-/**
- * Whether an element moves from one container to another in this render, so
- * that its old copy leaves one while its new copy enters the other.
- */
-export const isMovingElement = (renderContext, id) => {
-  const lifecycle = renderContext?.[RENDER_LIFECYCLE];
-  if (!lifecycle) return false;
-  const owners = new Set();
-  for (const elements of [lifecycle.renderParents, lifecycle.desiredElements]) {
-    for (const key of elements.keys()) {
-      const [ownerElementId, elementId] = JSON.parse(key);
-      if (elementId === id) owners.add(ownerElementId);
-    }
-  }
-  return owners.size > 1;
-};
-
 export const pruneElementRenderState = (lifecycle) => {
   for (const [key, parent] of lifecycle.renderParents) {
     if (
