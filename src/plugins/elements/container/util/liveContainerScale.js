@@ -51,23 +51,37 @@ export const getContainerContentScale = (element) => ({
 });
 
 /**
- * Whether an update animation that never ends is about to start on the
- * container. Dispatching one renders the whole next state first.
+ * The computed container whose geometry is on screen while its own update
+ * animations run. That is the previous one, since the next state is rendered
+ * when they complete, unless one of them never ends: dispatching it renders
+ * the next state first.
  * @param {Object} params
  * @param {Array|Map} params.animations
  * @param {Object} [params.animationBus]
- * @param {string} params.targetId
- * @returns {boolean}
+ * @param {Object} params.prevElement
+ * @param {Object} params.nextElement
+ * @returns {Object}
  */
-export const startsInfiniteUpdate = ({ animations, animationBus, targetId }) =>
+export const getContainerTweenedElement = ({
+  animations,
+  animationBus,
+  prevElement,
+  nextElement,
+}) => {
   // Animations that continue from an earlier render are not dispatched again.
-  getUpdateAnimations(animations, targetId).some(
+  const rendersNextStateFirst = getUpdateAnimations(
+    animations,
+    prevElement.id,
+  ).some(
     (animation) =>
       !(
         typeof animationBus?.hasContext === "function" &&
         animationBus.hasContext(animation.id)
       ) && isInfiniteUpdateAnimation(animation),
   );
+
+  return rendersNextStateFirst ? nextElement : prevElement;
+};
 
 /**
  * Display scale per authored unit of the container's own scale, for the
@@ -90,10 +104,10 @@ export const getContainerLiveScaleFactor = (element, nextElement = element) => {
 };
 
 /**
- * Where scale tweens start when the next geometry is drawn before they run:
- * the size on screen, as a display scale for the next state's geometry.
- * Without it a tween that sets no start value would start from the next
- * state's size.
+ * Where scale tweens start when the next state is drawn before they run (see
+ * getContainerTweenedElement): the size on screen, as a display scale for the
+ * next state's geometry. Without it a tween that sets no start value would
+ * start from the next state's size.
  * @param {Object} displayObject - The container's Pixi display object
  * @param {Object} prevElement - Computed container on screen
  * @param {Object} nextElement - Computed container drawn next

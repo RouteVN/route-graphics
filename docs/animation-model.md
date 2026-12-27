@@ -771,21 +771,6 @@ properties. Failed finite render work emits `renderComplete` with
 `aborted: true`, `failed: true`, and the original `error`; a superseded render
 continues to emit only `aborted: true`.
 
-A container's update animation plays over its next content. When the animation
-starts, the container renders its next children, size, scroll area and
-interactions, and its children's own animations and text reveals start with it.
-The container's own position, scale, rotation, alpha, blur and filters start
-from the values on screen. Those the animation does not tween change when it
-ends, or when another render cancels it.
-
-The next content waits until the animation ends when:
-
-- a child that has animations of its own moves into or out of the container
-- a `gsap` timeline runs while the container's scale changes
-- a `gsap` timeline animates a descendant that the next state removes, replaces
-  with another element type, or leaves without one of its filters
-- a `gsap` timeline animates a descendant that has animations of its own
-
 `plugins.animations`, `tweenPlugin`, and `createAnimationPlugin` remain accepted
 for compatibility and are deprecated. Animation execution is built in; new
 applications can omit animation plugin registration. Element and audio plugin

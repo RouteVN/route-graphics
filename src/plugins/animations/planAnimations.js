@@ -275,9 +275,7 @@ export const dispatchUpdateAnimations = ({
   element,
   targetState,
   targetStates,
-  redrawnTargetIds,
   onComplete,
-  onCancel,
   renderContext,
 }) => {
   const relevantAnimations = getUpdateAnimations(animations, targetId);
@@ -344,9 +342,7 @@ export const dispatchUpdateAnimations = ({
     element,
     targetState: resolvedTargetState,
     targetStates,
-    redrawnTargetIds,
     onComplete,
-    onCancel,
     animationBaseState: animationsUseTranslate(animationsToStart)
       ? createAnimationSubjectState(element)
       : undefined,

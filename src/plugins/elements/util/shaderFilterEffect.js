@@ -1044,16 +1044,6 @@ export const syncShaderFilters = (
   setManagedFilter(displayObject, "shader", nextFilters);
 };
 
-/**
- * Gives the installed shader filters the size of an element that is redrawn
- * before its other changes, so uResolution matches what they filter.
- */
-export const resizeShaderFilters = (displayObject, { width, height }) => {
-  for (const effect of getShaderFiltersState(displayObject)?.effects ?? []) {
-    setShaderEffectResolution(effect, Math.round(width), Math.round(height));
-  }
-};
-
 export const getShaderFilterTargetState = (element, { force = false } = {}) => {
   if (!element?.filters?.length && !force) return {};
 
